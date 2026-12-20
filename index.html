@@ -23,7 +23,7 @@ function storefrontBanner(kind,title,description){
  return '<section class="catalog-hero page-illustrated page-'+kind+'" aria-labelledby="'+id+'"><div class="catalog-hero-copy"><span class="catalog-hero-tag">'+(contact?'คุยกับทางร้าน':'แคตตาล็อกสินค้า')+'</span><h1 id="'+id+'">'+title+'</h1><p>'+description+'</p></div><div class="page-banner-scene" aria-hidden="true"><span class="page-banner-spark">✦</span><span class="page-banner-dot"></span><svg class="page-banner-portrait" viewBox="'+view+'" focusable="false"><image href="/images/mmcute-hero.webp" width="1774" height="887"/></svg><span class="page-banner-pin"><svg viewBox="0 0 64 54" focusable="false">'+icon+'</svg></span></div></section>';
 }
 function storefrontHero(title,description){
- return storefrontBanner('contact',title,description);
+ return '<section class="catalog-hero contact-hero" aria-labelledby="contact-title"><div class="catalog-hero-copy"><span class="catalog-hero-tag">คุยกับทางร้าน</span><h1 id="contact-title">'+title+'</h1><p>'+description+'</p></div><svg class="catalog-hero-art" viewBox="0 0 858 887" aria-hidden="true" focusable="false"><image href="/images/mmcute-hero.webp" width="1774" height="887"/></svg></section>';
 }
 const chatSymbol='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a7.75 7.75 0 0 1-7.75 7.75c-1.27 0-2.46-.3-3.51-.83l-4.49 1.4 1.18-4.38a7.75 7.75 0 1 1 14.57-3.94Z"/><path d="M9 11.6h.01m3.25 0h.01m3.25 0h.01" stroke-width="2.3"/></svg>';
 function storefrontContact(){
@@ -36,7 +36,7 @@ function storefrontContact(){
  }).join('');
  const ref=selected?'<div class="card contact-reference"><div><span>สินค้าที่สนใจ</span><strong>'+safeText(selected.title)+'</strong><small>รหัส '+safeText(selected.code)+'</small></div><button type="button" class="contact-copy">คัดลอกรหัสสินค้า</button><p class="contact-copy-status" role="status"></p></div>':'';
  const summary=channels.some(c=>c.href)?'เลือกช่องทางที่สะดวก แล้วแจ้งรหัสสินค้าให้ทางร้าน':'กำลังเตรียมลิงก์สำหรับติดต่อร้าน';
- app.innerHTML=storefrontHero('ติดต่อร้านค้า','สอบถามสินค้าและสั่งซื้อกับร้านโดยตรง')+
+ app.innerHTML=storefrontBanner('contact','ติดต่อร้านค้า','สอบถามสินค้าและสั่งซื้อกับร้านโดยตรง')+
  '<div class="contact-content">'+ref+
  '<section class="contact-channels" aria-labelledby="contact-channels-title"><h2 id="contact-channels-title">ช่องทางติดต่อ</h2><p>'+summary+'</p><div class="channel-grid">'+channelCards+'</div></section>'+
  '<section class="card contact-guide"><span class="contact-guide-icon" aria-hidden="true">'+chatSymbol+'</span><div><h2>สนใจสินค้าชิ้นไหน?</h2><p>แจ้งรหัสสินค้าและรูปแบบที่ต้องการ เช่น ไฟล์ PDF หรืองานพิมพ์ ให้ทางร้านยืนยันรายละเอียดและราคาค่ะ</p></div><a class="btn" href="/products">ดูสินค้าทั้งหมด</a></section></div>';
