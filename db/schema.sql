@@ -33,13 +33,13 @@ if new.kind='sales' then
  if coalesce(new.data->>'customer','')='' or coalesce(new.data->>'date','')='' or jsonb_array_length(new.data->'items')=0 then raise exception 'Customer, date and items required';end if;
  perform (new.data->>'date')::date;
  for x in select * from jsonb_array_elements(new.data->'items') loop
- if (x->>'quantity')::numeric <=0 or (x->>'quantity')::numeric<>trunc((x->>'quantity')::numeric) or (x->>'price')::numeric <0 or x->>'title' is null then raise exception 'Invalid sale item';end if;
+ if jsonb_typeof(x->'quantity') is distinct from 'number' or jsonb_typeof(x->'price') is distinct from 'number' or (x->>'quantity')::numeric <=0 or (x->>'quantity')::numeric<>trunc((x->>'quantity')::numeric) or (x->>'price')::numeric <0 or x->>'title' is null then raise exception 'Invalid sale item';end if;
  total:=total+(x->>'quantity')::numeric*(x->>'price')::numeric;
  end loop;
  if coalesce((new.data->>'discount')::numeric,0)<0 or coalesce((new.data->>'discount')::numeric,0)>total then raise exception 'Invalid discount';end if;
  total:=total-coalesce((new.data->>'discount')::numeric,0);
  for x in select * from jsonb_array_elements(coalesce(new.data->'payments','[]'::jsonb)) loop
- if (x->>'amount')::numeric<=0 or x->>'date' is null then raise exception 'Invalid payment';end if;
+ if jsonb_typeof(x->'amount') is distinct from 'number' or (x->>'amount')::numeric<=0 or x->>'date' is null then raise exception 'Invalid payment';end if;
  perform (x->>'date')::date; paid:=paid+(x->>'amount')::numeric;
  end loop;
  if paid>total then raise exception 'Payment exceeds balance';end if;
