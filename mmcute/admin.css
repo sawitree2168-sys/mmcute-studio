@@ -1,0 +1,14 @@
+#app:has(.mm-panel){min-height:60svh;max-width:1060px;width:100%;padding:18px 16px 30px}
+.mm-login,.mm-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mm-welcome,.mm-panel,.mm-modal{padding:20px;border:1px solid #df8fb6;border-radius:17px;background:#fffafd;color:#57384b}
+.mm-welcome{background:#ffebf5}.mm-welcome img{display:block;width:100%;height:auto;border-radius:12px;margin-top:12px}
+.mm-panel h1,.mm-panel h2,.mm-modal h2,.mm-welcome h1{color:#81284f;line-height:1.25;margin:0 0 6px}
+.mm-panel p,.mm-welcome p{margin:5px 0 11px}
+.mm-panel label,.mm-modal label{display:grid;font-weight:700;gap:4px;margin:8px 0}.mm-modal label small{font-weight:400}
+.mm-panel input,.mm-modal :is(input,select,textarea){min-width:0;min-height:44px;width:100%;padding:8px 10px;border:1px solid #d897b8;border-radius:8px;background:#fff;color:#3c2632;font:inherit}
+.mm-modal button,.mm-panel button{min-height:44px;padding:7px 12px;border:1px solid #ce7ea4;border-radius:8px;background:#fff4fa;color:#7b244e;font:inherit;font-weight:700;cursor:pointer}
+.mm-modal .mm-primary,.mm-panel .mm-primary{background:#952452;color:white;border-color:#952452}
+:is(.mm-panel,.mm-modal) button:disabled{opacity:.55;cursor:wait}.mm-bar,.mm-row-buttons{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mm-actions{padding-bottom:7px;border-bottom:1px solid #f1cade}.mm-item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #f0d3e2;padding:9px 0}.mm-item img{width:45px;height:45px;object-fit:cover;border-radius:6px}.mm-item div:first-of-type{flex:1;min-width:0}.mm-item strong,.mm-item small{display:block;overflow-wrap:anywhere}.mm-item .mm-row-buttons{justify-content:flex-end}
+.mm-modal{width:min(610px,calc(100% - 20px));max-height:88svh;overflow:auto}.mm-modal::backdrop{background:#3313299e}.mm-error{color:#9a223c;font-weight:700}
+@media(max-width:600px){.mm-login{grid-template-columns:1fr}.mm-welcome img{max-width:290px}.mm-item{flex-wrap:wrap}.mm-item .mm-row-buttons{flex:1 0 100%;justify-content:flex-start}.mm-panel,.mm-modal,.mm-welcome{padding:13px}}
