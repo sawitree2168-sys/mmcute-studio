@@ -440,40 +440,49 @@ main:has(.home-section) .store-art-banner{border-color:#de94b6}
  .detail-more{margin-top:12px;padding:9px;border-radius:12px}
  .detail-more .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-/* Compact storefront footer, immediately after each page's content. */
+/* Storefront frame: finish short pages at the viewport edge without changing long pages. */
+body:has(.site-footer){
+  min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto minmax(auto,1fr) auto;
+}
+body:has(.site-footer)>header,body:has(.site-footer)>#app{width:100%;margin:0 auto}
 body:has(.site-footer) #app:not(.adminlayout){min-height:0}
 body:not(:has(.adminlayout)) footer.site-footer{
-  width:calc(100% - 40px);max-width:1160px;margin:12px auto 0;padding:0;
-  border:1px solid #e2a7c2;border-top:3px solid #de82ab;border-radius:16px 16px 0 0;
-  background:#fff0f7;color:#684354;
+  width:calc(100% - 40px);max-width:1160px;margin:14px auto 12px;padding:0;
+  border:1.5px solid #c56594;border-top:4px solid #aa3569;border-radius:15px;
+  background:#fce7f2;color:#684354;
 }
-.footer-content{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,.9fr);gap:20px;padding:18px 20px}
+.footer-content{display:grid;align-items:start;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr) minmax(0,.82fr);gap:20px;padding:16px 20px}
 .footer-brand{display:flex;align-items:flex-start;gap:10px;min-width:0}
-.footer-brand strong{display:block;color:#982250;font-size:clamp(17px,2.25vw,23px);line-height:1.25;overflow-wrap:anywhere}
-.footer-brand p{margin:4px 0 0;color:#674053;line-height:1.35}
-.footer-mark{display:grid;place-items:center;inline-size:42px;block-size:42px;border-radius:11px;border:1px solid #efc2d8;background:#fffaff;color:#a92560;flex:none}
-.footer-mark svg{width:25px;height:25px}
-.site-footer h2{margin:0;color:#81254e;font-size:15px;font-weight:700;line-height:1.35}
+.footer-brand strong{display:block;color:#852049;font-size:clamp(17px,2.25vw,22px);line-height:1.23;overflow-wrap:anywhere}
+.footer-brand p{margin:4px 0 0;color:#634055;line-height:1.35}
+.footer-mark{display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:11px;border:1px solid #d98eb4;background:#fff8fc;color:#a3245b;flex:none}
+.footer-mark svg{width:24px;height:24px}
+.site-footer h2{margin:0;color:#7b2048;font-size:15px;font-weight:750;line-height:1.35}
 .site-footer .footer-nav{display:block}
-.footer-nav ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:2px}
+.footer-nav,.footer-contact{border-inline-start:1px solid #d996b6;padding-inline-start:17px;min-width:0}
+.footer-nav ul{list-style:none;padding:0;margin:3px 0 0;display:grid;gap:0}
 .footer-nav li{margin:0}
-.footer-nav a{display:inline-flex;align-items:center;min-height:32px;color:#6b374d}
+.footer-nav a{display:inline-flex;align-items:center;min-height:33px;color:#65354c;font-size:14px;font-weight:650}
 .footer-nav a:hover,.footer-nav a:focus-visible{text-decoration:underline}
-.footer-contact-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:5px 12px;border-radius:999px;border:1px solid #e8accc;background:#fffaff;color:#922051;font-weight:700;white-space:nowrap}
+.footer-contact-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:5px;padding:5px 11px;border-radius:999px;border:1px solid #ce82a8;background:#fff8fc;color:#88204c;font-weight:750;white-space:nowrap}
 .footer-contact-link svg{width:18px;height:18px}
 .footer-contact-link:focus-visible,.footer-socials a:focus-visible{outline:2px solid #a6225b;outline-offset:2px}
 .footer-socials{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.footer-bottom{border-top:1px solid #ecc5d8;padding:8px 20px;font-size:11px;color:#704558}
 @media(max-width:600px){
- body:not(:has(.adminlayout)) footer.site-footer{width:calc(100% - 24px);margin-top:8px;border-radius:12px 12px 0 0}
- .footer-content{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;padding:10px 11px}
- .footer-brand{grid-column:1/-1;border-bottom:1px solid #ecc5d8;padding-bottom:8px;align-items:center}
- .footer-mark{inline-size:34px;block-size:34px;border-radius:9px}.footer-mark svg{width:21px;height:21px}
+ body:not(:has(.adminlayout)) footer.site-footer{width:calc(100% - 24px);margin:9px auto 4px;border-radius:12px}
+ .footer-content{grid-template-columns:minmax(0,1fr);align-items:start;gap:0;padding:9px 10px}
+ .footer-brand{border-bottom:1px solid #d996b6;padding-bottom:8px;align-items:center}
+ .footer-mark{inline-size:33px;block-size:33px;border-radius:9px}.footer-mark svg{width:20px;height:20px}
  .footer-brand p{font-size:11px;margin-top:2px}
- .site-footer h2{font-size:13px}
- .footer-nav a{font-size:12px;min-height:36px}
- .footer-contact-link{min-height:44px;font-size:12px}
- .footer-bottom{padding:7px 11px;font-size:10px}
+ .footer-nav,.footer-contact{padding-inline-start:0;border-inline-start:0}
+ .site-footer .footer-nav h2{display:none}
+ .footer-nav ul{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;text-align:center}
+ .footer-nav li+li a::before{content:"";height:16px;width:1px;background:#dda1bf;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+ .footer-nav a{position:relative;justify-content:center;width:100%;min-height:44px;padding:0 2px;font-size:12px}
+ .footer-contact{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding-top:5px;border-top:1px solid #d996b6}
+ .site-footer .footer-contact h2{font-size:13px}
+ .footer-contact-link{margin:0;min-height:44px;font-size:12px}
+ .footer-socials{margin:0}
 }
 </style><script>
 if(!path.startsWith('/admin')){
@@ -488,8 +497,7 @@ if(!path.startsWith('/admin')){
   footer.innerHTML='<div class="footer-content"><div class="footer-brand"><span class="footer-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5c3-.6 5.75.25 8 2.3 2.25-2.05 5-2.9 8-2.3v12.25c-3-.4-5.75.45-8 2.5-2.25-2.05-5-2.9-8-2.5V5Zm8 2.3v12.45"/><path d="M7 9c1 .1 2 .5 3 1.25m-3 2.1c1 .1 2 .5 3 1.25m4-3.35c1-.75 2-1.15 3-1.25m-3 4.6c1-.75 2-1.15 3-1.25"/></svg></span><div><strong>MMcute-studio</strong><p>สื่อน่ารักสดใสสไตล์เหม่ย</p></div></div>'+
     '<nav class="footer-nav" aria-label="เมนูส่วนท้าย"><h2>เลือกชมสื่อ</h2><ul><li><a href="/products">สินค้าทั้งหมด</a></li><li><a href="/categories">หมวดหมู่สินค้า</a></li><li><a href="/how-to-order">วิธีสั่งซื้อ</a></li></ul></nav>'+
     '<section class="footer-contact" aria-labelledby="footer-contact-title"><h2 id="footer-contact-title">สอบถามทางร้าน</h2><a class="footer-contact-link" href="'+footerContact+'">'+chatSymbol+'<span>ติดต่อร้าน</span></a>'+
-    (footerSocials?'<div class="footer-socials">'+footerSocials+'</div>':'')+'</section></div>'+
-    '<div class="footer-bottom">MMcute-studio <span aria-hidden="true">·</span> แคตตาล็อกสื่อการสอน</div>';
+    (footerSocials?'<div class="footer-socials">'+footerSocials+'</div>':'')+'</section></div>';
 }
 </script>
 </html>
