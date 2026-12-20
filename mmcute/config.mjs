@@ -13,3 +13,9 @@ export function safePhoto(src) {
   const prefix=projectUrl+'/storage/v1/object/public/'+bucket+'/';
   return configured && src.startsWith(prefix) && /^[a-z0-9-]+\.(webp|png|jpe?g)$/i.test(src.slice(prefix.length));
 }
+export const categoryTable='mmcute_categories';
+export const bannerTable='mmcute_banners';
+export function bannerUrl(name) {
+  return configured && typeof name==='string' && /^[a-f0-9-]{36}\.(webp|png|jpg)$/.test(name)
+    ? projectUrl+'/storage/v1/object/public/'+bucket+'/'+name : '';
+}

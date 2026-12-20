@@ -12,3 +12,17 @@
 .mm-actions{padding-bottom:7px;border-bottom:1px solid #f1cade}.mm-item{display:flex;align-items:center;gap:12px;border-bottom:1px solid #f0d3e2;padding:9px 0}.mm-item img{width:45px;height:45px;object-fit:cover;border-radius:6px}.mm-item div:first-of-type{flex:1;min-width:0}.mm-item strong,.mm-item small{display:block;overflow-wrap:anywhere}.mm-item .mm-row-buttons{justify-content:flex-end}
 .mm-modal{width:min(610px,calc(100% - 20px));max-height:88svh;overflow:auto}.mm-modal::backdrop{background:#3313299e}.mm-error{color:#9a223c;font-weight:700}
 @media(max-width:600px){.mm-login{grid-template-columns:1fr}.mm-welcome img{max-width:290px}.mm-item{flex-wrap:wrap}.mm-item .mm-row-buttons{flex:1 0 100%;justify-content:flex-start}.mm-panel,.mm-modal,.mm-welcome{padding:13px}}
+.mm-panel [hidden]{display:none!important}.mm-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0 14px}
+.mm-config-card{background:white;border:1px solid #e5a9c4;border-radius:12px;margin:10px 0;padding:12px}
+.mm-config-card h3{margin:0 0 6px;color:#81284f}
+.mm-config-card button{margin:2px 6px 2px 0}.mm-config-card p:empty{display:none}
+.mm-panel .mm-config-card .mm-visibility{width:22px;min-height:22px;margin:0}
+.mm-banner-example{display:block;width:min(100%,520px);height:auto;aspect-ratio:2/1;object-fit:contain;background:#fff3f8;border:1px solid #f2c7dc;border-radius:10px}
+.mm-banner-example.search,.mm-banner-example.contact{width:min(100%,290px);aspect-ratio:4/3}
+.catalog-hero .mm-custom-banner{width:100%;height:clamp(153px,19vw,222px);align-self:center;object-fit:contain;padding:6px}
+.store-art-banner .mm-custom-home{object-fit:contain;background:#fff4f8}
+.shopcats .catglyph.mm-new-cat-icon{background:#fff8f9;color:#9b2f66;display:grid;place-items:center}
+@media(max-width:600px){.catalog-hero .mm-custom-banner{height:clamp(116px,33vw,154px)}}
+.mm-extra-cats{border:1px solid #e4aac5;border-radius:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0;padding:6px 9px}
+.mm-modal .mm-extra-cats label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0;min-height:44px}
+.mm-modal .mm-extra-cats input{width:18px;height:18px;min-height:18px;padding:0;flex:none}
