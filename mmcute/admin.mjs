@@ -1,3 +1,4 @@
+import {drawDashboard,dashLinks} from './dashboard.mjs';
 import {mountTeam,mountActivation} from './team-ui.mjs';
 import {mountSettings,readCategories} from './admin-settings.mjs';
 import {createClient} from './supabase.mjs';
@@ -6,12 +7,26 @@ const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 const maxBytes=5*1024*1024;
 export async function mountAdmin(root) {
  if(!configured){
-   root.innerHTML='<div class="mm-login"><section class="mm-welcome"><h1>หลังร้าน MMcute-studio</h1><p>จัดการสื่อการสอนของร้านในที่เดียว</p><img src="/images/mmcute-hero.webp" alt="" width="1774" height="887"></section><section class="mm-panel"><h2>รอเชื่อมบัญชีเจ้าของร้าน</h2><p>ยังไม่ได้เชื่อมบัญชีเจ้าของร้าน จึงยังไม่เปิดให้เข้าสู่ระบบหรือแก้ข้อมูลค่ะ</p><a href="/">กลับหน้าร้าน</a></section></div>';
+   if(location.pathname.replace(/\/$/,'')==='/admin/dashboard-preview'){
+     const frame=document.createElement('section');frame.className='mm-panel mm-demo-frame';
+     const heading=textNode('h1','MMcute-studio');heading.className='mm-demo-brand';
+     const note=textNode('p','โหมดตัวอย่างสำหรับเจ้าของร้าน');note.className='mm-demo-notice';
+     const layout=document.createElement('div');layout.className='mm-admin-layout';
+     const nav=document.createElement('nav');nav.className='mm-admin-tabs';nav.setAttribute('aria-label','เมนูตัวอย่างหลังร้าน');
+     const panel=document.createElement('div');panel.className='mm-admin-body';
+     for(const [key,label] of dashLinks){
+       const b=btn(label,()=>{if(key==='dashboard'){drawDashboard(panel);return}const task=panel.querySelector('.mm-dash-tip');if(task){task.textContent='เมนู'+label+'เปิดใช้งานได้หลังเชื่อมบัญชีร้าน';task.scrollIntoView({block:'nearest'});}});
+       if(key==='dashboard')b.className='mm-primary';
+       const marker=document.createElement('span');marker.className='mm-tab-dot '+key;marker.setAttribute('aria-hidden','true');b.prepend(marker);nav.append(b);
+     }
+     frame.append(heading,note,layout);layout.append(nav,panel);root.replaceChildren(frame);drawDashboard(panel);return;
+   }
+   root.innerHTML='<div class="mm-login"><section class="mm-welcome"><h1>หลังร้าน MMcute-studio</h1><p>จัดการสื่อการสอนของร้านในที่เดียว</p><img src="/images/mmcute-hero.webp" alt="" width="1774" height="887"></section><section class="mm-panel"><h2>รอเชื่อมบัญชีเจ้าของร้าน</h2><p>ยังไม่ได้เชื่อมบัญชีเจ้าของร้าน จึงยังไม่เปิดให้เข้าสู่ระบบหรือแก้ข้อมูลค่ะ</p><a href="/admin/dashboard-preview" class="mm-preview-link">ดูตัวอย่างแดชบอร์ด</a><br><a href="/">กลับหน้าร้าน</a></section></div>';
    return;
  }
  const db=createClient(projectUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
  if(location.pathname.replace(/\/$/,'')==='/admin/activate')return mountActivation(root,db);
- let shopOwner=false,session=null, records=[], current=null, busy=false, categoryRows=[];
+ let shopOwner=false,session=null, records=[], current=null, busy=false, categoryRows=[], dashboardLoaded=false;
  const el=(id)=>root.querySelector('#'+id);
  function say(text,failed=false){const n=el('mm-status');if(n){n.textContent=text;n.classList.toggle('mm-error',failed)}}
  function btn(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b}
@@ -38,7 +53,7 @@ export async function mountAdmin(root) {
    panel.append(section);
  }
  function showLogin(message=''){
-   shopOwner=false;session=null;records=[];current=null;
+   shopOwner=false;session=null;records=[];current=null;dashboardLoaded=false;
    root.innerHTML='<div class="mm-login"><section class="mm-welcome"><h1>หลังร้าน MMcute-studio</h1><p>จัดการสื่อการสอนของร้านในที่เดียว</p><img src="/images/mmcute-hero.webp" alt="" width="1774" height="887"></section><section class="mm-panel"><h2>เข้าสู่ระบบผู้ดูแล</h2><p>สำหรับบัญชีที่เจ้าของร้านให้สิทธิ์เท่านั้น</p><form id="mm-login"><label>อีเมล<input name="email" type="email" required autocomplete="username" maxlength="254"></label><label>รหัสผ่าน<input name="password" type="password" required autocomplete="current-password"></label><button class="mm-primary">เข้าสู่ระบบ</button><p id="mm-status" role="status" aria-live="polite"></p></form></section></div>';
    if(message)say(message,true);
    const form=el('mm-login');
@@ -57,22 +72,34 @@ export async function mountAdmin(root) {
    };
  }
  async function showPanel(){
-   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>หลังร้าน MMcute-studio</h1><p>จัดการสินค้า แบนเนอร์ และหมวดในที่เดียว</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-products-tab" class="mm-primary" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-team-tab" type="button">ผู้ช่วยร้าน</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
+   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>หลังร้าน MMcute-studio</h1><p>จัดการสินค้า แบนเนอร์ และหมวดในที่เดียว</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><div class="mm-admin-layout"><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-dashboard-tab" class="mm-primary" type="button">ภาพรวม</button><button id="mm-products-tab" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-team-tab" type="button">ผู้ช่วยร้าน</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div class="mm-admin-body"><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></div></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
    el('mm-logout').onclick=async()=>{if(busy)return;await db.auth.signOut({scope:'local'});showLogin()};
    const switchTo=async tab=>{
      if(busy||(!shopOwner&&['team','banners','categories'].includes(tab)))return;
      const panel=el('mm-settings'), main=tab==='products';
      panel.hidden=main;el('mm-list').hidden=!main;root.querySelector('.mm-actions').hidden=!main;el('mm-status').hidden=!main;
-     for(const [id,key] of [['mm-products-tab','products'],['mm-banners-tab','banners'],['mm-cats-tab','categories'],['mm-help-tab','help'],['mm-team-tab','team']]){
+     for(const [id,key] of [['mm-dashboard-tab','dashboard'],['mm-products-tab','products'],['mm-banners-tab','banners'],['mm-cats-tab','categories'],['mm-help-tab','help'],['mm-team-tab','team']]){
        const control=el(id);control.classList.toggle('mm-primary',key===tab);control.setAttribute('aria-pressed',String(key===tab));
      }
      if(main)await refresh();else {
        const stage=document.createElement('div');
        panel.replaceChildren(stage);
-       if(tab==='help')showHelp(stage,switchTo);else if(tab==='team')await mountTeam(stage,db,session,assistantsEnabled);else await mountSettings(stage,db,tab);
+       if(tab==='dashboard'){
+         drawDashboard(stage,{records:dashboardLoaded?records:null,categories:dashboardLoaded?categoryRows:null,owner:shopOwner,go:switchTo});
+         if(await refresh()){
+           if(panel.contains(stage)&&!panel.hidden)drawDashboard(stage,{records,categories:categoryRows,owner:shopOwner,go:switchTo});
+         }else if(panel.contains(stage)&&!panel.hidden){
+           const note=textNode('p','โหลดข้อมูลล่าสุดไม่สำเร็จ กรุณาลองเปิดภาพรวมอีกครั้ง');note.setAttribute('role','status');stage.prepend(note);
+         }
+       }else if(tab==='help')showHelp(stage,switchTo);else if(tab==='team')await mountTeam(stage,db,session,assistantsEnabled);else await mountSettings(stage,db,tab);
      }
    };
    el('mm-products-tab').onclick=()=>switchTo('products');
+   el('mm-dashboard-tab').onclick=()=>switchTo('dashboard');
+   for(const [key,label,type] of dashLinks){
+      const suffix=key==='categories'?'cats':key,button=el('mm-'+suffix+'-tab');
+      if(button){const embellish=document.createElement('span');embellish.className='mm-tab-dot '+key;embellish.setAttribute('aria-hidden','true');button.prepend(embellish)}
+   }
    el('mm-banners-tab').onclick=()=>switchTo('banners');
    el('mm-cats-tab').onclick=()=>switchTo('categories');
    el('mm-help-tab').onclick=()=>switchTo('help');
@@ -80,7 +107,7 @@ export async function mountAdmin(root) {
    if(!shopOwner)for(const id of ['mm-banners-tab','mm-cats-tab','mm-team-tab'])el(id).hidden=true;
    el('mm-new').onclick=()=>editor(null);
    el('mm-search').oninput=draw;
-   await refresh();
+   await switchTo('dashboard');
  }
  async function refresh(){
    say('กำลังโหลดสินค้า…');
@@ -93,7 +120,7 @@ export async function mountAdmin(root) {
        if(result.data.length<200)break;
        if(start>=19800)throw Error('Catalog exceeds safe response limit');
      }
-     categoryRows=await readCategories(db);records=next;draw();say('');
+     categoryRows=await readCategories(db);records=next;dashboardLoaded=true;draw();say('');
      return true;
    }catch{say('โหลดสินค้าไม่สำเร็จ กรุณาลองเข้าสู่ระบบใหม่',true);return false}
  }

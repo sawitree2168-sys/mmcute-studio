@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'), fs=require('node:fs');const {chromium}=require('playwright');const executablePath=process.env.CHROMIUM_EXECUTABLE;
-(async()=>{const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});const ctx=await browser.newContext({viewport:{width:390,height:800}});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+(async()=>{const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});const ctx=await browser.newContext({viewport:{width:Number(process.env.MM_WIDTH)||390,height:Number(process.env.MM_HEIGHT)||800}});const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
 const items=[{slug:'a-001',code:'A_001',title:'ตัวอย่างสินค้า',category:'ภาษาไทย',extra_categories:[],price:15,pages:null,description:'',print:'',lam:'',note:'',images:['/images/catalog/a-001-1.webp'],archived:false,revision:1}];
 const groups=[{key:'ภาษาไทย',label:'ภาษาไทย',sort_order:20,visible:true},{key:'ภาษาอังกฤษ',label:'ภาษาอังกฤษ',sort_order:30,visible:true}];
 const banners=['home','search','contact'].map(page=>({page,image_path:null}));
@@ -53,13 +53,13 @@ await ctx.route('**/*',async r=>{
  }
  return reply({message:'Unhandled test endpoint'},500);
 });
-await page.goto(origin+'/admin/products'); await page.getByText(/ยังไม่ได้เชื่อมบัญชี/).waitFor();assert.equal(await page.locator('input').count(),0);
+await page.goto(origin+'/admin/products'); await page.getByText(/ยังไม่ได้เชื่อมบัญชี/).waitFor();await page.getByRole('link',{name:'ดูตัวอย่างแดชบอร์ด'}).click();await page.getByRole('heading',{name:'ภาพรวมหลังร้าน'}).waitFor();assert.equal(await page.locator('.mm-stat strong').allTextContents().then(x=>x.join('')), '————');assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));if(process.env.MM_SHOT)await page.screenshot({path:process.env.MM_SHOT,fullPage:true});assert.equal(await page.locator('input').count(),0);
 await page.goto(origin+'/products');await page.getByText('แสดง 63 จาก 63 รายการ').waitFor();
 configured=true;
 await page.goto(origin+'/admin/products');
 async function login(email){await page.getByLabel('อีเมล').fill(email);await page.getByLabel('รหัสผ่าน').fill('local-test-only');await page.getByRole('button',{name:'เข้าสู่ระบบ'}).click()}
 await login('ordinary@example.test');await page.getByText('บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแลร้าน').waitFor();
-await login('editor@example.test');await page.getByText('แสดง 1 จาก 1 รายการ').waitFor();
+await login('editor@example.test');await page.getByRole('heading',{name:'ภาพรวมหลังร้าน'}).waitFor();await page.waitForFunction(()=>document.querySelector('.mm-stat strong')?.textContent==='1');assert.equal(await page.locator('.mm-dash-product').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.locator('#mm-products-tab').click();await page.getByText('แสดง 1 จาก 1 รายการ').waitFor();
 await page.getByRole('button',{name:'วิธีใช้งาน',exact:true}).click();await page.getByRole('heading',{name:'วิธีใช้งานหลังร้าน'}).waitFor();await page.getByRole('button',{name:'ไปที่แบนเนอร์',exact:true}).click();await page.getByRole('heading',{name:'แก้แบนเนอร์',exact:true}).waitFor();await page.getByRole('button',{name:'วิธีใช้งาน',exact:true}).click();await page.getByRole('button',{name:'ไปที่หมวดสินค้า',exact:true}).click();await page.getByRole('heading',{name:'จัดหมวดสินค้า',exact:true}).waitFor();await page.getByRole('button',{name:'วิธีใช้งาน',exact:true}).click();await page.getByRole('button',{name:'ไปที่ผู้ช่วยร้าน',exact:true}).click();await page.getByRole('heading',{name:'ผู้ช่วยร้าน',exact:true}).waitFor();await page.getByRole('button',{name:'สินค้า',exact:true}).click();await page.getByRole('button',{name:'+ เพิ่มสินค้า'}).click();await page.getByLabel(/รหัสสินค้า/).fill('A_064');await page.getByLabel('ชื่อสินค้า').fill('สินค้าเพิ่มจากหลังร้าน');await page.getByRole('checkbox',{name:'ภาษาอังกฤษ',exact:true}).check();await page.getByLabel(/รูปที่มีอยู่/).fill('/images/catalog/a-001-1.webp');await page.getByRole('button',{name:'บันทึกสินค้า'}).click();await page.getByText('แสดง 2 จาก 2 รายการ').waitFor();
 const card=page.locator('.mm-item').filter({hasText:'A_064'});
 await card.getByRole('button',{name:'แก้ไข'}).click();await page.getByLabel('ชื่อสินค้า').fill('สินค้าแก้ไขแล้ว');await page.getByRole('button',{name:'บันทึกสินค้า'}).click();await card.getByText('สินค้าแก้ไขแล้ว').waitFor();
@@ -94,7 +94,7 @@ await page.getByRole('button',{name:'ผู้ช่วยร้าน',exact:tr
 await page.getByLabel('อีเมลผู้ช่วย').fill('staff@example.test');await page.getByRole('button',{name:'ส่งลิงก์เชิญ'}).click();
 await page.getByText('staff@example.test',{exact:true}).waitFor();await page.getByText(/ส่งคำเชิญแล้ว/).waitFor();
 await page.getByRole('button',{name:'ถอนสิทธิ์'}).click();await page.getByText('ถอนสิทธิ์แล้ว',{exact:true}).waitFor();
-await page.getByRole('button',{name:'ออกจากระบบ'}).click();await login('staff@example.test');
+await page.getByRole('button',{name:'ออกจากระบบ'}).click();await login('staff@example.test');await page.locator('#mm-products-tab').click();
 await page.getByRole('button',{name:'+ เพิ่มสินค้า'}).waitFor();assert.equal(await page.getByRole('button',{name:'ผู้ช่วยร้าน',exact:true}).count(),0);
 assert.equal(await page.getByRole('button',{name:'แบนเนอร์',exact:true}).count(),0);
 assert.equal(banners[0].image_path,null);
