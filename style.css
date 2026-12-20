@@ -53,7 +53,7 @@ dashboard-head,.dashboard-head{display:flex;align-items:center;justify-content:s
 .admin-mode .sidebar nav a{min-height:44px}
 .admin-mode .sidebar>.hint{margin:10px 0 6px}
 .admin-mode .sidebar>.btn{min-height:40px;font-size:13px;padding:6px 14px;margin:6px 6px 0 0}
-.admin-bottom a,.admin-bottom button{align-content:start;white-space:nowrap;overflow:hidden;font-size:10px;letter-spacing:-.2px}
+.admin-bottom a,.admin-bottom button{align-content:start;font-size:10px;line-height:1.15;overflow-wrap:anywhere}
 .admin-mode .btn,.admin-mode button[type=submit]{min-height:44px}
 .admin-mode .card h2,.admin-mode .card h3{font-size:17px;margin:0 0 10px}
 .dashboard-head{padding:14px;gap:10px}
@@ -68,6 +68,15 @@ dashboard-head,.dashboard-head{display:flex;align-items:center;justify-content:s
 .admin-mode .filters>*{flex:1 1 140px}
 .admin-mode .filters .btn{flex:0 0 auto}
 .admin-mode .card{padding:12px}
+.line-item{grid-template-columns:1fr 1fr auto;gap:6px 8px;padding:8px;border:1px solid #f0d3e0;border-radius:12px;background:#fffafc}
+.line-item>:first-child{grid-column:1/-1}
+.line-item select,.line-item input{padding:9px 8px;width:100%}
+.line-item>button,.line-item>.btn{align-self:end;min-height:42px}
+dialog{width:100vw;max-width:100vw;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+dialog .form{gap:10px}
+}
+/* Tables become cards up to tablet/small-laptop width so no column is cut off */
+@media(max-width:1100px){
 .table-wrap{border:0;background:transparent;overflow:visible}
 .table-wrap table,.table-wrap tbody,.table-wrap tr,.table-wrap td{display:block;width:auto}
 .table-wrap thead{display:none}
@@ -81,12 +90,9 @@ dashboard-head,.dashboard-head{display:flex;align-items:center;justify-content:s
 .table-wrap td:first-child::before{display:none}
 .table-wrap td img{width:48px;height:48px;margin-right:6px}
 .table-wrap td .btn{min-height:40px;font-size:13px}
-.line-item{grid-template-columns:1fr 1fr auto;gap:6px 8px;padding:8px;border:1px solid #f0d3e0;border-radius:12px;background:#fffafc}
-.line-item>:first-child{grid-column:1/-1}
-.line-item select,.line-item input{padding:9px 8px;width:100%}
-.line-item>button,.line-item>.btn{align-self:end;min-height:42px}
-dialog{width:100vw;max-width:100vw;max-height:92dvh;margin:auto auto 0;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
-dialog .form{gap:10px}
 }
+@media(min-width:601px) and (max-width:1100px){.table-wrap tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.table-wrap tr{margin:0}}
+.admin-mode header{max-width:none}
+@media(min-width:761px){.admin-mode .sidebar>.btn{display:flex;width:100%;margin-top:8px}}
 #desktop-mode-note{position:fixed;left:8px;right:8px;top:8px;z-index:30;background:#492d3e;color:#fff;padding:12px 44px 12px 14px;border-radius:12px;font-size:28px;line-height:1.5;box-shadow:0 3px 15px #0003}
 #desktop-mode-note button{position:absolute;right:8px;top:8px;border:0;background:#fff3;color:#fff;border-radius:50%;width:40px;height:40px;font-size:26px}
