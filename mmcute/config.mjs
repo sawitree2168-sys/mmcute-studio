@@ -19,3 +19,5 @@ export function bannerUrl(name) {
   return configured && typeof name==='string' && /^[a-f0-9-]{36}\.(webp|png|jpg)$/.test(name)
     ? projectUrl+'/storage/v1/object/public/'+bucket+'/'+name : '';
 }
+
+export const scanEnabled = false; // Enable on Preview only after owner approval and server configuration.

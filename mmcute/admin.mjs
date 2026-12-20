@@ -1,6 +1,6 @@
 import {mountSettings,readCategories} from './admin-settings.mjs';
 import {createClient} from './supabase.mjs';
-import {projectUrl,publishableKey,configured,bucket,table,safePhoto} from './config.mjs';
+import {projectUrl,publishableKey,configured,bucket,table,safePhoto,scanEnabled} from './config.mjs';
 const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 const maxBytes=5*1024*1024;
 export async function mountAdmin(root) {
@@ -36,7 +36,7 @@ export async function mountAdmin(root) {
    };
  }
  async function showPanel(){
-   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>จัดการสินค้า</h1><p>MMcute-studio · รายการที่แสดงและที่เก็บถาวร</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-products-tab" class="mm-primary" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
+   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>หลังร้าน MMcute-studio</h1><p>จัดการสินค้า แบนเนอร์ และหมวดในที่เดียว</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-products-tab" class="mm-primary" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
    el('mm-logout').onclick=async()=>{if(busy)return;await db.auth.signOut({scope:'local'});showLogin()};
    const switchTo=async tab=>{
      if(busy)return;
@@ -125,6 +125,13 @@ export async function mountAdmin(root) {
    el('mm-cancel').onclick=()=>{if(!busy)d.close()};
    d.oncancel=e=>{if(busy)e.preventDefault()};
    form.onsubmit=save;
+   if(scanEnabled){
+     const scan=textNode('button','สแกนรูปเพื่อช่วยกรอก');scan.type='button';scan.disabled=true;
+     const notice=textNode('p','เลือกไฟล์รูปของสินค้าชิ้นเดียวกันเพื่อสแกน');notice.role='status';
+     const result=textNode('div','');result.id='mm-scan-result';
+     const buttons=el('mm-edit-status');buttons.before(scan,notice,result);
+     import('./scan-ui.mjs').then(({mountScan})=>{mountScan(scan,form,db,notice);scan.disabled=false},()=>{notice.textContent='ยังเปิดตัวช่วยสแกนไม่ได้'});
+   }
    d.showModal();
  }
  async function save(e){

@@ -79,9 +79,9 @@ function banner(parent,db,page,title,saved){
 }
 function category(parent,db,row,reload){
  const form=make('form');form.className='mm-config-card';
- const name=make('input');name.required=true;name.maxLength=80;name.value=row?.label??'';
- const sort=make('input');sort.type='number';sort.min=1;sort.max=9999;sort.step=1;sort.required=true;sort.value=row?.sort_order??100;
- const visible=make('input');visible.type='checkbox';visible.checked=row?.visible??true;visible.className='mm-visibility';
+ const name=make('input');name.required=true;name.maxLength=80;name.defaultValue=row?.label??'';
+ const sort=make('input');sort.type='number';sort.min=1;sort.max=9999;sort.step=1;sort.required=true;sort.defaultValue=String(row?.sort_order??100);
+ const visible=make('input');visible.type='checkbox';visible.defaultChecked=row?.visible??true;visible.className='mm-visibility';
  const submit=button(row?'บันทึกหมวด':'เพิ่มหมวด','submit');submit.className='mm-primary';
  const status=make('p');status.role='status';
  form.onsubmit=e=>{
