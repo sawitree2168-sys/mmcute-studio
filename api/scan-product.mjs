@@ -18,7 +18,11 @@ export default async function handler(req,res){
  if(!Array.isArray(files)||files.length<1||files.length>3||files.some(x=>!mimeCheck(x)))return result(res,400,{error:'images'});
  const headers={apikey:key,Authorization:auth};
  try{
-  const member=await upstream(url+'/rest/v1/mmcute_editors?select=user_id',{headers});
+  const identity=await upstream(url+'/auth/v1/user',{headers});
+  if(!identity.ok)return result(res,403,{error:'forbidden'});
+  const actor=await identity.json();
+  if(!/^[a-f0-9-]{36}$/i.test(actor?.id??''))return result(res,403,{error:'forbidden'});
+  const member=await upstream(url+'/rest/v1/mmcute_editors?select=user_id&user_id=eq.'+encodeURIComponent(actor.id),{headers});
   if(!member.ok)return result(res,403,{error:'forbidden'});
   const own=await member.json();
   if(!Array.isArray(own)||own.length!==1)return result(res,403,{error:'forbidden'});

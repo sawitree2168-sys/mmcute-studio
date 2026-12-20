@@ -1,6 +1,7 @@
+import {mountTeam,mountActivation} from './team-ui.mjs';
 import {mountSettings,readCategories} from './admin-settings.mjs';
 import {createClient} from './supabase.mjs';
-import {projectUrl,publishableKey,configured,bucket,table,safePhoto,scanEnabled} from './config.mjs';
+import {projectUrl,publishableKey,configured,bucket,table,safePhoto,scanEnabled,assistantsEnabled} from './config.mjs';
 const types={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
 const maxBytes=5*1024*1024;
 export async function mountAdmin(root) {
@@ -9,7 +10,8 @@ export async function mountAdmin(root) {
    return;
  }
  const db=createClient(projectUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
- let session=null, records=[], current=null, busy=false, categoryRows=[];
+ if(location.pathname.replace(/\/$/,'')==='/admin/activate')return mountActivation(root,db);
+ let shopOwner=false,session=null, records=[], current=null, busy=false, categoryRows=[];
  const el=(id)=>root.querySelector('#'+id);
  function say(text,failed=false){const n=el('mm-status');if(n){n.textContent=text;n.classList.toggle('mm-error',failed)}}
  function btn(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b}
@@ -18,7 +20,7 @@ export async function mountAdmin(root) {
    panel.innerHTML='<section class="mm-config"><h2>วิธีใช้งานหลังร้าน</h2><p>เลือกงานที่อยากทำ แล้วทำตามทีละขั้นค่ะ</p><div class="mm-config-card"><h3>1. ลงสินค้าหรือแก้รายละเอียด</h3><p>ไปที่ <b>สินค้า → เพิ่มสินค้า</b> ใส่รหัส ชื่อ ราคา และอัปโหลดรูป รูปแรกใช้เป็นรูปปก หากมีสินค้าอยู่แล้ว ให้ค้นหาด้วยชื่อหรือรหัสแล้วกด <b>แก้ไข</b></p></div><div class="mm-config-card"><h3>2. ติ๊กหลายหมวด</h3><p>เลือกหมวดหลักหนึ่งหมวด แล้วติ๊กหมวดเพิ่มเติมได้ เช่น บัตร A–Z อยู่ใน <b>ภาษาอังกฤษ</b> และ <b>สื่อแต่งห้อง</b> พร้อมกันได้ อัปโหลดครั้งเดียว ไม่ต้องเพิ่มสินค้าซ้ำ</p></div><div class="mm-config-card"><h3>3. เปลี่ยนแบนเนอร์</h3><p>ไปที่ <b>แบนเนอร์</b> เลือกหน้าและเลือกรูป ดูตัวอย่างก่อนกด <b>บันทึกแบนเนอร์</b> หากอยากย้อนกลับ ให้กด <b>ใช้ภาพเดิมของร้าน</b></p></div><div class="mm-config-card"><h3>4. จัดหมวดหรือซ่อนสินค้า</h3><p>ในเมนู <b>หมวดสินค้า</b> เลขลำดับน้อยขึ้นก่อน การซ่อนหมวดจะเอาหมวดออกจากเมนู แต่สินค้ายังค้นหาเจอ หากต้องการเอาสินค้าออก ให้เลือก <b>ลบออกจากหน้าร้าน</b> ที่ตัวสินค้า กดกู้คืนได้ภายหลัง</p></div></section>';
  }
  function showLogin(message=''){
-   session=null;records=[];current=null;
+   shopOwner=false;session=null;records=[];current=null;
    root.innerHTML='<div class="mm-login"><section class="mm-welcome"><h1>หลังร้าน MMcute-studio</h1><p>จัดการสื่อการสอนของร้านในที่เดียว</p><img src="/images/mmcute-hero.webp" alt="" width="1774" height="887"></section><section class="mm-panel"><h2>เข้าสู่ระบบผู้ดูแล</h2><p>สำหรับบัญชีที่เจ้าของร้านให้สิทธิ์เท่านั้น</p><form id="mm-login"><label>อีเมล<input name="email" type="email" required autocomplete="username" maxlength="254"></label><label>รหัสผ่าน<input name="password" type="password" required autocomplete="current-password"></label><button class="mm-primary">เข้าสู่ระบบ</button><p id="mm-status" role="status" aria-live="polite"></p></form></section></div>';
    if(message)say(message,true);
    const form=el('mm-login');
@@ -31,30 +33,33 @@ export async function mountAdmin(root) {
        if(error||!data.user) return say('เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจอีเมลและรหัสผ่าน',true);
        const check=await db.from('mmcute_editors').select('user_id').eq('user_id',data.user.id).maybeSingle();
        if(check.error||!check.data){await db.auth.signOut({scope:'local'});return showLogin('บัญชีนี้ยังไม่ได้รับสิทธิ์ผู้ดูแลร้าน')}
-       session=data.user;await showPanel();
+       const role=await db.from('mmcute_owners').select('user_id').eq('user_id',data.user.id).maybeSingle();
+       shopOwner=!role.error&&!!role.data;session=data.user;await showPanel();
      }catch{say('ติดต่อระบบไม่ได้ กรุณาลองอีกครั้ง',true)}finally{submit.disabled=false}
    };
  }
  async function showPanel(){
-   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>หลังร้าน MMcute-studio</h1><p>จัดการสินค้า แบนเนอร์ และหมวดในที่เดียว</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-products-tab" class="mm-primary" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
+   root.innerHTML='<section class="mm-panel"><div class="mm-bar"><div><h1>หลังร้าน MMcute-studio</h1><p>จัดการสินค้า แบนเนอร์ และหมวดในที่เดียว</p></div><button id="mm-logout" type="button">ออกจากระบบ</button></div><nav class="mm-admin-tabs" aria-label="เมนูหลังร้าน"><button id="mm-products-tab" class="mm-primary" type="button">สินค้า</button><button id="mm-banners-tab" type="button">แบนเนอร์</button><button id="mm-cats-tab" type="button">หมวดสินค้า</button><button id="mm-team-tab" type="button">ผู้ช่วยร้าน</button><button id="mm-help-tab" type="button">วิธีใช้งาน</button></nav><div id="mm-settings" hidden></div><div class="mm-bar mm-actions"><label>ค้นหาชื่อหรือรหัส<input id="mm-search" type="search" placeholder="ชื่อหรือรหัสสินค้า"></label><button id="mm-new" class="mm-primary" type="button">+ เพิ่มสินค้า</button></div><p id="mm-status" role="status" aria-live="polite"></p><div id="mm-list"></div></section><dialog id="mm-edit" class="mm-modal"></dialog>';
    el('mm-logout').onclick=async()=>{if(busy)return;await db.auth.signOut({scope:'local'});showLogin()};
    const switchTo=async tab=>{
-     if(busy)return;
+     if(busy||(!shopOwner&&['team','banners','categories'].includes(tab)))return;
      const panel=el('mm-settings'), main=tab==='products';
      panel.hidden=main;el('mm-list').hidden=!main;root.querySelector('.mm-actions').hidden=!main;el('mm-status').hidden=!main;
-     for(const [id,key] of [['mm-products-tab','products'],['mm-banners-tab','banners'],['mm-cats-tab','categories'],['mm-help-tab','help']]){
+     for(const [id,key] of [['mm-products-tab','products'],['mm-banners-tab','banners'],['mm-cats-tab','categories'],['mm-help-tab','help'],['mm-team-tab','team']]){
        const control=el(id);control.classList.toggle('mm-primary',key===tab);control.setAttribute('aria-pressed',String(key===tab));
      }
      if(main)await refresh();else {
        const stage=document.createElement('div');
        panel.replaceChildren(stage);
-       if(tab==='help')showHelp(stage);else await mountSettings(stage,db,tab);
+       if(tab==='help')showHelp(stage);else if(tab==='team')await mountTeam(stage,db,session,assistantsEnabled);else await mountSettings(stage,db,tab);
      }
    };
    el('mm-products-tab').onclick=()=>switchTo('products');
    el('mm-banners-tab').onclick=()=>switchTo('banners');
    el('mm-cats-tab').onclick=()=>switchTo('categories');
    el('mm-help-tab').onclick=()=>switchTo('help');
+   el('mm-team-tab').onclick=()=>switchTo('team');
+   if(!shopOwner)for(const id of ['mm-banners-tab','mm-cats-tab','mm-team-tab'])el(id).hidden=true;
    el('mm-new').onclick=()=>editor(null);
    el('mm-search').oninput=draw;
    await refresh();

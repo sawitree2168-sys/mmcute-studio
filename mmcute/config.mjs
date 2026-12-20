@@ -21,3 +21,5 @@ export function bannerUrl(name) {
 }
 
 export const scanEnabled = false; // Enable on Preview only after owner approval and server configuration.
+
+export const assistantsEnabled = false; // Turn on only after verifying the owner, permissions, and invitation email delivery.

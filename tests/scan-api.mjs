@@ -6,6 +6,7 @@ function response(){return {code:0,body:null,setHeader(){},status(n){this.code=n
 const request={method:'POST',headers:{'content-type':'application/json',authorization:'Bearer test-token-long-enough'},body:{images:['data:image/jpeg;base64,/9j/AAAA']}};
 let role=true, quota=true, hits=0;
 globalThis.fetch=async (url,options)=>{
+ if(url.endsWith('/auth/v1/user'))return Response.json({id:'10000000-0000-4000-8000-000000000001'});
  if(url.includes('/mmcute_editors?'))return Response.json(role?[{user_id:'test-editor'}]:[]);
  if(url.includes('/mmcute_categories?'))return Response.json([{key:'ภาษาไทย',label:'ภาษาไทย'},{key:'สื่อแต่งห้อง',label:'สื่อแต่งห้อง'}]);
  if(url.includes('/rpc/'))return Response.json(quota);
