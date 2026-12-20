@@ -70,11 +70,11 @@ if(path.startsWith('/products/')){
   const item=catalogBySlug.get(path.split('/')[2]);
   if(item){
     const layout=document.createElement('div');
-    layout.className='product-layout';
+    layout.className='product-layout detail-frame';
     const gallery=document.createElement('section');
     gallery.className='card gallery';
     gallery.setAttribute('aria-label','รูปสินค้า');
-    gallery.innerHTML='<button type="button" class="gallery-open" aria-label="ขยายรูปสินค้า" aria-haspopup="dialog"><img class="gallery-main" alt=""><span>แตะเพื่อขยายรูป</span></button><div class="gallery-thumbs" aria-label="เลือกรูปสินค้า"></div><dialog class="product-lightbox" aria-label="ภาพสินค้าขยาย"><div class="zoom-toolbar"><button type="button" data-close>ปิด ✕</button></div><img class="zoom-image" alt=""><div class="gallery-controls"><button type="button" class="btn" data-prev>ก่อนหน้า</button><span aria-live="polite"></span><button type="button" class="btn" data-next>ถัดไป</button></div></dialog>';
+    gallery.innerHTML='<div class="detail-gallery-heading"><strong>รูปสินค้า</strong><span>'+item.images.length+' ภาพ</span></div><button type="button" class="gallery-open" aria-label="ขยายรูปสินค้า" aria-haspopup="dialog"><img class="gallery-main" alt=""><span class="detail-zoom-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14 14 6 6m-10-13v6m-3-3h6"/></svg>ดูภาพขยาย</span></button><div class="gallery-thumbs" aria-label="เลือกรูปสินค้า"></div><dialog class="product-lightbox" aria-label="ภาพสินค้าขยาย"><div class="zoom-toolbar"><button type="button" data-close>ปิด ✕</button></div><img class="zoom-image" alt=""><div class="gallery-controls"><button type="button" class="btn" data-prev>ก่อนหน้า</button><span aria-live="polite"></span><button type="button" class="btn" data-next>ถัดไป</button></div></dialog>';
     const open=gallery.querySelector('.gallery-open'),dialog=gallery.querySelector('dialog'),main=gallery.querySelector('.gallery-main'),zoom=dialog.querySelector('img');
     const thumbs=gallery.querySelector('.gallery-thumbs'), controls=dialog.querySelector('.gallery-controls');
     const photoButtons=item.images.map((src,n)=>{
@@ -105,20 +105,44 @@ if(path.startsWith('/products/')){
     zoom.addEventListener('touchend',event=>{const dx=event.changedTouches[0].clientX-startX;if(Math.abs(dx)>50)show(index+(dx<0?1:-1));},{passive:true});
     dialog.addEventListener('close',()=>open.focus());
     show(0);
-    const info=document.createElement('section');
-    info.className='card product-options';
+    const intro=document.createElement('section');
+    intro.className='detail-title';
+    const meta=document.createElement('div');meta.className='detail-meta';
+    const code=document.createElement('span');code.textContent=item.code;
+    const category=document.createElement('a');category.href='/products?category='+encodeURIComponent(item.category);category.textContent=item.category;
+    meta.append(code,category);
+    if(item.pages){const pages=document.createElement('span');pages.textContent=item.pages+' หน้า A4';meta.append(pages);}
     const title=document.createElement('h1');title.textContent=item.title;
-    const meta=document.createElement('small');meta.textContent='รหัส '+item.code+' · '+item.category+(item.pages?' · '+item.pages+' หน้า A4':'');
-    const price=document.createElement('h2');price.textContent=pdfPrice(item);
-    info.append(title,meta,price);
-    if(item.description){const p=document.createElement('p');p.textContent=item.description;info.append(p);}
-    const variants=document.createElement('dl');variants.className='product-variants';
-    for(const [label,value] of [['ปริ้นท์ (บาท)',item.print],['เคลือบ (บาท)',item.lam],['จัดส่ง / หมายเหตุ',item.note]]){
-      if(!value)continue;
-      const key=document.createElement('dt'),val=document.createElement('dd');
-      key.textContent=label;val.textContent=value;variants.append(key,val);
+    intro.append(meta,title);
+    if(item.description&&item.description.trim()!==item.title.trim()){
+      const description=document.createElement('p');description.textContent=item.description;intro.append(description);
     }
-    if(variants.children.length)info.append(variants);
+
+    const info=document.createElement('section');
+    info.className='card product-options detail-info';
+    const priceHeading=document.createElement('h2');priceHeading.textContent='รูปแบบและราคา';info.append(priceHeading);
+    const variants=document.createElement('dl');variants.className='detail-rates';
+    function addRate(kind,value,emphasis=false){
+      const row=document.createElement('div');row.className=emphasis?'detail-rate detail-rate-primary':'detail-rate';
+      const term=document.createElement('dt'),amount=document.createElement('dd');
+      term.textContent=kind;amount.textContent=value;row.append(term,amount);variants.append(row);
+    }
+    if(item.price!==null||item.note.startsWith('สื่อฟรี')){
+      addRate(item.price===null?'รายการนี้':'ไฟล์ PDF',item.price>0?item.price+' บาท':'สื่อฟรี',true);
+    }
+    function withBaht(value){
+      if(value.includes('บาท'))return value;
+      return value+' บาท';
+    }
+    if(item.print)addRate('งานปริ้นท์',withBaht(item.print));
+    if(item.lam)addRate('งานเคลือบ',withBaht(item.lam));
+    if(!variants.children.length)addRate('ราคา','สอบถามร้าน',true);
+    info.append(variants);
+    if(item.note){
+      const note=document.createElement('div');note.className='detail-note';
+      const label=document.createElement('strong');label.textContent='จัดส่ง / หมายเหตุ';
+      const value=document.createElement('p');value.textContent=item.note;note.append(label,value);info.append(note);
+    }
     // Preserve the existing size/format calculator on the rice detail page.
     if(item.slug==='a-060'){
       const choices=[['ไฟล์ PDF',item.price],...['print','lam'].flatMap(mode=>
@@ -131,10 +155,16 @@ if(path.startsWith('/products/')){
       select.onchange=refresh;refresh();label.append(select);info.append(label,output);
     }
     const hint=document.createElement('p');hint.className='product-price-hint';hint.textContent='สนใจสินค้านี้? สอบถามตัวเลือกและราคากับทางร้านได้เลย';
-    const contact=document.createElement('a');contact.className='btn';contact.href='/contact?product='+encodeURIComponent(item.slug);contact.textContent='ติดต่อร้าน';
-    info.append(hint,contact);layout.append(gallery,info);
-    const noticeNode=app.querySelector('.notice');noticeNode.textContent='แคตตาล็อกสินค้า · สอบถามและสั่งซื้อกับทางร้านโดยตรง';
-    app.replaceChildren(noticeNode,layout);
+    const contact=document.createElement('a');contact.className='btn';contact.href='/contact?product='+encodeURIComponent(item.slug);contact.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20 11.5a7.75 7.75 0 0 1-7.75 7.75c-1.27 0-2.46-.3-3.51-.83l-4.49 1.4 1.18-4.38a7.75 7.75 0 1 1 14.57-3.94Z"/><path d="M9 11.6h.01m3.25 0h.01m3.25 0h.01" stroke-width="2.3"/></svg>'+'<span>ติดต่อร้าน</span>';contact.classList.add('detail-contact');
+    info.append(contact,hint);layout.append(gallery,info);
+    app.replaceChildren(intro,layout);
+    const sameCategory=ps.filter(p=>p[0]!==item.slug&&p[5]===item.category).slice(0,4);
+    if(sameCategory.length){
+      const more=document.createElement('section');more.className='detail-more';more.setAttribute('aria-labelledby','detail-more-title');
+      more.innerHTML='<div class="detail-more-header"><h2 id="detail-more-title">สินค้าในหมวดเดียวกัน</h2><a href="/products?category='+
+        encodeURIComponent(item.category)+'">ดูทั้งหมวด <span aria-hidden="true">›</span></a></div>'+cards(sameCategory);
+      app.append(more);
+    }
   }
 }
 </script><style>
@@ -344,5 +374,70 @@ main:has(.home-section) .store-art-banner{border-color:#de94b6}
  .home-section .shopcats a{min-height:90px;padding:5px}
  .home-section .shopcats .catglyph{width:50px;height:50px;border-radius:10px}
  .home-section .all-products{margin-top:10px}
+}
+/* Product detail layout */
+.detail-title{
+  padding:clamp(13px,2.8vw,26px) clamp(14px,3vw,30px);margin:8px 0 14px;
+  border:1px solid #e5a7c5;border-radius:17px;
+  background:radial-gradient(ellipse at 94% 8%,#fff6c6 0,transparent 54%),linear-gradient(115deg,#fff7fb,#ffe2ee);
+}
+.detail-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;line-height:1.25}
+.detail-meta>*{padding:3px 9px;border:1px solid #ebc2d6;border-radius:999px;background:#fff9fc;color:#8f2450;font-weight:700;text-decoration:none}
+.detail-meta a:focus-visible,.detail-more-header a:focus-visible{outline:2px solid #a52159;outline-offset:2px}
+.detail-title h1{font-size:clamp(23px,4vw,40px);line-height:1.2;color:#852049;margin:8px 0 0}
+.detail-title p{margin:5px 0 0;color:#5d4050;line-height:1.4}
+.detail-frame{gap:14px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.detail-frame>.gallery,.detail-frame>.detail-info{padding:14px;border:1px solid #e2abc6;border-radius:16px;min-width:0}
+.detail-gallery-heading{display:flex;gap:10px;justify-content:space-between;align-items:center;color:#7f2850;margin:0 0 9px}
+.detail-gallery-heading span{font-size:12px;color:#694857}
+.detail-frame .gallery-open{
+ position:relative;display:block;border:1px solid #eed2e0;border-radius:12px;
+ background:#fff1f7;padding:4px;overflow:hidden
+}
+.detail-frame .gallery-open .gallery-main{
+ display:block;width:100%;height:clamp(270px,36vw,420px);max-height:none;
+ object-fit:contain;object-position:center;background:#fff9fc;border-radius:8px
+}
+.detail-frame .gallery-open .detail-zoom-label{
+ position:absolute;bottom:8px;right:8px;display:flex;align-items:center;gap:5px;
+ margin:0;padding:5px 8px;border:1px solid #e4b9cc;border-radius:999px;background:#fff;
+ color:#87224d;font-weight:700;font-size:12px;line-height:1.4
+}
+.detail-zoom-label svg,.detail-contact svg{width:16px;height:16px;flex:none}
+.detail-frame .gallery-thumbs:not([hidden]){justify-content:flex-start;margin-top:4px;padding-bottom:3px}
+.detail-frame .detail-info{gap:9px}
+.detail-frame .detail-info h2{margin:0 0 2px;padding:0 0 8px;border-bottom:1px solid #ecc1d5;font-size:clamp(18px,2.7vw,25px);line-height:1.3;color:#8d2350}
+.detail-rates{display:grid;gap:6px;margin:0}
+.detail-rate{
+ display:grid;grid-template-columns:minmax(74px,.7fr) minmax(0,1.3fr);align-items:start;
+ gap:8px;padding:8px 10px;border:1px solid #f0d4e2;border-radius:9px;background:#fffbfd
+}
+.detail-rate dt{color:#674352;font-weight:700}
+.detail-rate dd{margin:0;text-align:right;color:#4d2639;font-weight:700;overflow-wrap:anywhere}
+.detail-rate-primary{background:#fff0f6;border-color:#efc0d7}
+.detail-rate-primary dd{color:#b51960}
+.detail-note{padding:7px 10px;border-left:3px solid #ebafd0;background:#fff7fa;border-radius:0 8px 8px 0;color:#694554;font-size:13px}
+.detail-note p{margin:3px 0 0;overflow-wrap:anywhere}
+.detail-info .detail-contact{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-weight:700;margin:3px 0 0}
+.detail-info .product-price-hint{text-align:center;margin:0}
+.detail-more{margin:16px 0 0;padding:12px;border:1px solid #e4a9c5;border-radius:15px;background:#fffafd}
+.detail-more-header{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;margin:0 0 9px;padding-bottom:8px;border-bottom:1px solid #eac0d2}
+.detail-more-header h2{color:#8d2350;font-size:clamp(17px,2.4vw,23px);line-height:1.3;margin:0}
+.detail-more-header a{font-size:13px;font-weight:700;color:#90214e}
+.detail-more .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){
+ .detail-title{margin:6px 0 9px;border-radius:12px;padding:10px 12px}
+ .detail-title h1{font-size:clamp(20px,5.8vw,27px);margin-top:5px}
+ .detail-title p{font-size:13px}
+ .detail-meta{font-size:10px;gap:4px}.detail-meta>*{padding:2px 6px}
+ .detail-frame{grid-template-columns:minmax(0,1fr);gap:9px}
+ .detail-frame>.gallery,.detail-frame>.detail-info{padding:9px;border-radius:12px}
+ .detail-gallery-heading{margin-bottom:6px;font-size:14px}
+ .detail-frame .gallery-open .gallery-main{height:clamp(190px,53vw,268px)}
+ .detail-frame .detail-info{gap:6px}
+ .detail-rate{padding:6px 9px;font-size:13px;line-height:1.38}
+ .detail-note{padding:5px 8px;font-size:12px}
+ .detail-more{margin-top:12px;padding:9px;border-radius:12px}
+ .detail-more .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style></html>
