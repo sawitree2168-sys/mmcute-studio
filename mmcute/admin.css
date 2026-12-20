@@ -26,3 +26,6 @@
 .mm-extra-cats{border:1px solid #e4aac5;border-radius:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:8px 0;padding:6px 9px}
 .mm-modal .mm-extra-cats label{display:flex;align-items:center;gap:6px;font-weight:500;margin:0;min-height:44px}
 .mm-modal .mm-extra-cats input{width:18px;height:18px;min-height:18px;padding:0;flex:none}
+
+.mm-guide-card ol{padding-left:24px;margin:8px 0 12px}.mm-guide-card li{padding-left:2px;margin:4px 0}.mm-guide-card .mm-guide-go{border-color:#a9507c;color:#81284f;background:#fff1f8}
+.mm-guide-card .mm-guide-go:focus-visible{outline:2px solid #84234f;outline-offset:2px}

@@ -16,8 +16,26 @@ export async function mountAdmin(root) {
  function say(text,failed=false){const n=el('mm-status');if(n){n.textContent=text;n.classList.toggle('mm-error',failed)}}
  function btn(text,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=handler;return b}
  function textNode(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
- function showHelp(panel){
-   panel.innerHTML='<section class="mm-config"><h2>วิธีใช้งานหลังร้าน</h2><p>เลือกงานที่อยากทำ แล้วทำตามทีละขั้นค่ะ</p><div class="mm-config-card"><h3>1. ลงสินค้าหรือแก้รายละเอียด</h3><p>ไปที่ <b>สินค้า → เพิ่มสินค้า</b> ใส่รหัส ชื่อ ราคา และอัปโหลดรูป รูปแรกใช้เป็นรูปปก หากมีสินค้าอยู่แล้ว ให้ค้นหาด้วยชื่อหรือรหัสแล้วกด <b>แก้ไข</b></p></div><div class="mm-config-card"><h3>2. ติ๊กหลายหมวด</h3><p>เลือกหมวดหลักหนึ่งหมวด แล้วติ๊กหมวดเพิ่มเติมได้ เช่น บัตร A–Z อยู่ใน <b>ภาษาอังกฤษ</b> และ <b>สื่อแต่งห้อง</b> พร้อมกันได้ อัปโหลดครั้งเดียว ไม่ต้องเพิ่มสินค้าซ้ำ</p></div><div class="mm-config-card"><h3>3. เปลี่ยนแบนเนอร์</h3><p>ไปที่ <b>แบนเนอร์</b> เลือกหน้าและเลือกรูป ดูตัวอย่างก่อนกด <b>บันทึกแบนเนอร์</b> หากอยากย้อนกลับ ให้กด <b>ใช้ภาพเดิมของร้าน</b></p></div><div class="mm-config-card"><h3>4. จัดหมวดหรือซ่อนสินค้า</h3><p>ในเมนู <b>หมวดสินค้า</b> เลขลำดับน้อยขึ้นก่อน การซ่อนหมวดจะเอาหมวดออกจากเมนู แต่สินค้ายังค้นหาเจอ หากต้องการเอาสินค้าออก ให้เลือก <b>ลบออกจากหน้าร้าน</b> ที่ตัวสินค้า กดกู้คืนได้ภายหลัง</p></div></section>';
+ function showHelp(panel,go){
+   const section=document.createElement('section');section.className='mm-config';
+   section.append(textNode('h2','วิธีใช้งานหลังร้าน'),textNode('p','เลือกงานที่ต้องการ อ่านขั้นตอน แล้วกดปุ่มเพื่อไปทำได้เลยค่ะ'));
+   const topics=[
+     ['ลงหรือแก้สินค้า',['กดเพิ่มสินค้า หรือค้นหาชื่อและรหัสแล้วกดแก้ไข','ใส่ข้อมูล ตรวจราคา และเลือกรูป รูปแรกใช้เป็นรูปปก','กดบันทึกสินค้า แล้วตรวจหน้าร้าน'],'ไปที่สินค้า','products'],
+     ['ติ๊กหลายหมวด',['เปิดสินค้าที่ต้องการแก้ แล้วเลือกหมวดหลัก 1 หมวด','ติ๊กหมวดเพิ่มเติม เช่น ภาษาอังกฤษ และสื่อแต่งห้อง','กดบันทึกครั้งเดียว สินค้าจะอยู่ในทุกหมวดที่เลือก'],'ไปเลือกหมวดของสินค้า','products'],
+     ['ซ่อนสินค้าแล้วกู้คืน',['ค้นหาสินค้าในเมนูสินค้า','กดลบออกจากหน้าร้าน สินค้าจะไม่แสดงให้ลูกค้าเห็น','ถ้าต้องการนำกลับ ให้กดกู้คืนที่รายการเดิม'],'ไปจัดการสินค้า','products']
+   ];
+   if(shopOwner)topics.splice(2,0,
+     ['เปลี่ยนแบนเนอร์',['เลือกหน้าแรก หน้าค้นหา หรือหน้าติดต่อ','เลือกรูปแล้วดูตัวอย่างก่อน','กดบันทึกแบนเนอร์ หรือกดใช้ภาพเดิมของร้านเพื่อย้อนกลับ'],'ไปที่แบนเนอร์','banners'],
+     ['จัดหมวดสินค้า',['เพิ่มหมวดใหม่ หรือแก้ชื่อหมวดเดิม','ใส่เลขลำดับ เลขน้อยขึ้นก่อน','ถ้าเอาติ๊กแสดงบนเมนูออก ลูกค้ายังค้นสินค้าในหมวดนั้นได้'],'ไปที่หมวดสินค้า','categories'],
+     ['เชิญผู้ช่วยร้าน',['กรอกอีเมลผู้ช่วย แล้วกดส่งลิงก์เชิญ','ผู้ช่วยเปิดอีเมลเพื่อตั้งรหัสผ่านของตัวเอง','หากไม่ให้ดูแลต่อ กดถอนสิทธิ์ในเมนูผู้ช่วยร้าน'],'ไปที่ผู้ช่วยร้าน','team']
+   );
+   for(const [title,steps,caption,key] of topics){
+     const card=document.createElement('article'),list=document.createElement('ol');card.className='mm-config-card mm-guide-card';
+     for(const step of steps)list.append(textNode('li',step));
+     const next=btn(caption,async()=>{await go(key);const start=el('mm-'+({products:'products',banners:'banners',categories:'cats',team:'team'}[key])+'-tab');start?.focus();root.querySelector('.mm-admin-tabs')?.scrollIntoView({block:'start'});});
+     next.className='mm-guide-go';card.append(textNode('h3',title),list,next);section.append(card);
+   }
+   panel.append(section);
  }
  function showLogin(message=''){
    shopOwner=false;session=null;records=[];current=null;
@@ -51,7 +69,7 @@ export async function mountAdmin(root) {
      if(main)await refresh();else {
        const stage=document.createElement('div');
        panel.replaceChildren(stage);
-       if(tab==='help')showHelp(stage);else if(tab==='team')await mountTeam(stage,db,session,assistantsEnabled);else await mountSettings(stage,db,tab);
+       if(tab==='help')showHelp(stage,switchTo);else if(tab==='team')await mountTeam(stage,db,session,assistantsEnabled);else await mountSettings(stage,db,tab);
      }
    };
    el('mm-products-tab').onclick=()=>switchTo('products');
