@@ -61,3 +61,25 @@ create policy read_private_files on storage.objects for select to authenticated 
 create unique index product_code_unique on public.shop_records(lower(data->>'code')) where kind='products';
 alter table public.shop_records add constraint product_shape check (kind<>'products' or (coalesce(jsonb_typeof(data->'title')='string' and length(trim(data->>'title'))>0,false) and coalesce(jsonb_typeof(data->'code')='string' and length(trim(data->>'code'))>0,false) and coalesce(data->'price'='null'::jsonb or (jsonb_typeof(data->'price')='number' and (data->>'price')::numeric>=0),false) and coalesce(jsonb_typeof(data->'active')='boolean',false)));
 alter table public.shop_records add constraint sale_shape check(kind<>'sales' or (coalesce(jsonb_typeof(data->'customer')='string' and length(trim(data->>'customer'))>0,false) and coalesce(jsonb_typeof(data->'items')='array' and jsonb_array_length(data->'items')>0,false) and coalesce(jsonb_typeof(data->'payments')='array',false) and coalesce(jsonb_typeof(data->'discount')='number' and (data->>'discount')::numeric>=0,false)));
+
+-- 2026-12-20: ID + password sign-in (see db/migrations/20261220_login_id_accounts.sql)
+-- Sign-in with a shop ID and password instead of a personal email.
+-- Accounts are created only by the shop-accounts Edge Function (service role),
+-- and membership is bound to the auth user id, never to a self-chosen email.
+alter table public.shop_members add column if not exists user_id uuid unique references auth.users(id) on delete cascade;
+alter table public.shop_members add column if not exists login_id text unique check (login_id ~ '^[a-z0-9][a-z0-9._-]{2,29}$');
+
+create or replace function shop_private.role() returns text language sql stable security definer set search_path='' as $$
+  select role from public.shop_members
+  where user_id = auth.uid() and active and auth.uid() is not null
+    and not coalesce((auth.jwt()->>'is_anonymous')::boolean,false)
+$$;
+
+drop policy if exists members_insert on public.shop_members;
+drop policy if exists members_read on public.shop_members;
+create policy members_read on public.shop_members for select to authenticated
+  using (shop_private.role()='owner' or user_id = auth.uid());
+
+-- Owners may only change a helper's role and active flag from the browser.
+revoke insert, update on public.shop_members from authenticated;
+grant update (role, active) on public.shop_members to authenticated;

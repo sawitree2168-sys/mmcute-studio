@@ -1,5 +1,11 @@
 begin;
-insert into public.shop_members(email,role) values('qa-owner@example.invalid','owner'),('qa-catalog@example.invalid','catalog'),('qa-sales@example.invalid','sales');
+insert into auth.users(id,email) values('00000000-0000-4000-8000-000000000001','qa-catalog@example.invalid'),('00000000-0000-4000-8000-000000000002','qa-sales@example.invalid'),('00000000-0000-4000-8000-000000000003','qa-owner@example.invalid');
+insert into public.shop_members(email,login_id,user_id,role) values('qa-owner@example.invalid','qa-owner','00000000-0000-4000-8000-000000000003','owner'),('qa-catalog@example.invalid','qa-catalog','00000000-0000-4000-8000-000000000001','catalog'),('qa-sales@example.invalid','qa-sales','00000000-0000-4000-8000-000000000002','sales');
+-- A different account presenting a member's email must get no role.
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000099","email":"qa-owner@example.invalid","role":"authenticated"}',true);
+set local role authenticated;
+do $$begin if shop_private.role() is not null then raise exception 'Email alone granted a role';end if;end$$;
+reset role;
 insert into public.shop_records(kind,id,data) values('issues','qa-private','{"title":"Private test","resolved":false}');
 set local role anon;
 do $$begin if exists(select 1 from public.shop_records where kind in ('sales','expenses','issues')) then raise exception 'Private data leaked';end if;end$$;
