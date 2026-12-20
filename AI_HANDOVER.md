@@ -4,7 +4,20 @@ Shared log for every AI (ChatGPT, Codex, Claude) working on this repo. Add a new
 
 Planning sheet (master record of scope and designs): Google Sheets "MMcute-studio — แผนหน้าหลังบ้านและภาพตัวอย่าง", tab **AI HANDOVER — ส่งต่องาน**.
 
-## Current state (verified 2026-12-20 16:50 UTC)
+## Latest handover — 2026-12-21 (Thailand time), Nova / ChatGPT
+
+**Read this first. The historical snapshot below is retained for audit, not the current login instructions.**
+
+- Branch `feat/live-shop-management` @ `3541202277574ccd436b1f7143b62e1a18a3c9f6` before this log-only update; compared against `main` @ `a43bbbd55123b55c47748e37d75e40f45e4123b5`, ahead 5 commits, behind 0.
+- Current source has ID/password sign-in (no self-sign-up), internal ID email mapping, `/admin/setup`, and `shop-accounts` Edge Function. The earlier email owner activation instructions below are superseded. Supabase read-only check: 63 products, 10 categories, 1 settings, 0 members, RLS enabled on 3 public tables, shop-accounts ACTIVE. No owner created; real ID creation/reset and login still need QA.
+- Browser opened old Preview URL successfully; `/products` displayed 63 items, search A_001 found one match, load-more reached 63, first 24 card images loaded, product A_001 detail showed prices/images and contact flow retained code. At desktop viewport ~1363px, 5 columns, and pressing 3/4 control changes class but not column count. Current CSS defines 3 columns <=600px, 4 in compact mode, not yet visually tested on actual mobile. Preview `/admin` still showed *email/password plus email signup*. This URL is stale for account QA; don't use it for owner setup.
+- Vercel connector could not locate this project/deployment with its current account scope (404/403, project search empty); cannot verify newest deployment metadata or publish a fresh Preview via that connection. Reconnect the correct project/account or use an authorized preview build route; verify commit and /admin login before onboarding.
+- Owner setup should be checked for server-side one-time enforcement under concurrent requests before activation, plus permission tests and end-to-end creation in a test environment. No DB write/migration or account creation performed here.
+- All 63 products have nonempty image reference arrays; preview's sample images already serve from /images/catalog. Audit remaining references and match Drive originals by product code before importing or replacing any. Do not expose paid source files.
+- Contact page confirms no configured LINE or Facebook. Ask owner for actual links (no guesses). Keep chat-sale model.
+- No main merge, production deployment, authentication change or data mutation by Nova. Production release requires explicit owner approval. Record every step in the planning sheet AI HANDOVER tab without deleting prior rows.
+
+## Historical state (verified 2026-12-20 16:50 UTC; superseded where noted)
 
 | Item | Value |
 |---|---|
