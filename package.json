@@ -7,10 +7,13 @@
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.89.0"
+    "@supabase/supabase-js": "2.89.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/tha": "^1.0.0",
+    "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
-    "esbuild": "0.27.2",
-    "@playwright/test": "1.57.0"
+    "@playwright/test": "1.57.0",
+    "esbuild": "0.27.2"
   }
 }
