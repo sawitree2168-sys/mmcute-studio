@@ -8,6 +8,13 @@ Planning sheet (master record of scope and designs): Google Sheets "MMcute-studi
 
 **Read this first. The historical snapshot below is retained for audit, not the current login instructions.**
 
+### Follow-up — Vercel dashboard / browser verification (same session)
+
+The Vercel connector access issue below was bypassed by using the authenticated Vercel dashboard (no protection changes). Verified Production is still `main` @ `a43bbbd`, READY. Preview for the ID/password implementation `3541202` was already READY at https://mmcute-studio-2rjvfbuyd-sawitree2168-sys.vercel.app. The log-only commit `f4da8ed` automatically produced a READY Preview at https://mmcute-studio-23ze5xwc0-sawitree2168-sys.vercel.app. Active branch alias listed by Vercel: https://mmcute-studio-git-feat-live-shop-management-sawitree2168-sys.vercel.app.
+Verified browser `/admin`: ID + password, no signup button, first-time setup link. Verified `/admin/setup`: setup code, ID, password and confirmation. Form NOT submitted. Account creation, concurrent one-time setup guard, representative helper role flows and actual mobile QA remain open. Do not onboard until these gates are checked. The old ixalpgrwj URL remains historical only. No Production change.
+
+
+
 - Branch `feat/live-shop-management` @ `3541202277574ccd436b1f7143b62e1a18a3c9f6` before this log-only update; compared against `main` @ `a43bbbd55123b55c47748e37d75e40f45e4123b5`, ahead 5 commits, behind 0.
 - Current source has ID/password sign-in (no self-sign-up), internal ID email mapping, `/admin/setup`, and `shop-accounts` Edge Function. The earlier email owner activation instructions below are superseded. Supabase read-only check: 63 products, 10 categories, 1 settings, 0 members, RLS enabled on 3 public tables, shop-accounts ACTIVE. No owner created; real ID creation/reset and login still need QA.
 - Browser opened old Preview URL successfully; `/products` displayed 63 items, search A_001 found one match, load-more reached 63, first 24 card images loaded, product A_001 detail showed prices/images and contact flow retained code. At desktop viewport ~1363px, 5 columns, and pressing 3/4 control changes class but not column count. Current CSS defines 3 columns <=600px, 4 in compact mode, not yet visually tested on actual mobile. Preview `/admin` still showed *email/password plus email signup*. This URL is stale for account QA; don't use it for owner setup.
