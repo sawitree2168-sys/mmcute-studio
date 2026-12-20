@@ -50,6 +50,11 @@ Verified browser `/admin`: ID + password, no signup button, first-time setup lin
 
 ## Log
 
+### 2026-12-21 — Nova / visual QA and editable category media
+- Category records now preserve a stable `key` (legacy title for existing categories, UUID for new categories), while title is editable independently. Public filters and product category checkboxes resolve the stable key. Existing products need no bulk migration. Store category cover, separate banner, description, order and visibility in the existing JSON record; preserve RLS and role policy.
+- Product gallery displays images, sets primary image, removes URL references, supports upload; category admin shows counts and image previews. Added category and status filters, CSV, shared brand/menu styling, mobile admin shortcuts, dashboard monthly chart/top products/pending deliveries, sales month filter, configurable logo and per-page banners, related cards, product code copy, promotional image.
+- Demo branch allows isolated session-only edits to public catalog/settings/promotions; does not connect live Supabase or create accounts. Actual save/upload must still be verified with an authorized owner. Google Drive/Sheets OAuth remains not connected. No main merge, no production deployment, no database schema or data mutation.
+
 ### 2026-12-20 16:50 UTC — Claude (Claude Code)
 - Read all 5 tabs of the planning sheet. Audited GitHub, Vercel, Supabase and Drive (20 design PNGs in Drive folder). No work was redone.
 - Created this file (sheet item 14).
