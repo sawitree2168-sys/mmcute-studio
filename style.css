@@ -104,3 +104,37 @@ dialog .form-actions button[type=submit]{min-width:140px}
 .btn.danger{background:#fff;color:#b42318;border:1px solid #f1a9a0;margin-right:auto}
 .btn.danger:hover{background:#fff3f1}
 @media(max-width:600px){dialog .form-actions{bottom:-16px}dialog .form-actions>*{flex:1 1 auto}}
+/* ---- Storefront highlights: promo slider, rails, effects ---- */
+.home-section{margin:28px 0}
+.home-section>h2,.rail-head h2{margin:0 0 4px}
+.promo-slider{position:relative;margin:22px 0;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px #b3336d22;background:#ffe9f3}
+.promo-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.promo-track::-webkit-scrollbar{display:none}
+.promo-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;aspect-ratio:16/7;min-height:170px}
+.promo-slide .promo-img,.promo-slide .image-empty{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:40px;color:#d9a3bd}
+.promo-text{position:absolute;left:0;right:0;bottom:0;padding:18px 22px 22px;background:linear-gradient(#3b0f2700,#3b0f27d9 45%);color:#fff}
+.promo-text h3{margin:0 0 4px;font-size:24px;text-shadow:0 2px 8px #0006}
+.promo-text p{margin:0 0 10px;font-size:15px;opacity:.95}
+.promo-text .btn{background:#fff;color:#c2185b;min-height:38px}
+.promo-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}
+.promo-dots button{width:8px;height:8px;min-height:0;padding:0;border:0;border-radius:99px;background:#ffffff99;transition:width .3s,background .3s}
+.promo-dots button.on{width:22px;background:#fff}
+.rail-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rail-head p{margin:0;color:#8a5a72;font-size:14px}
+.rail-head a{white-space:nowrap;font-weight:600}
+.rail-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,210px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 12px;scrollbar-width:thin}
+.rail-track>.card{scroll-snap-align:start}
+.rail.season{background:linear-gradient(135deg,#fff3c4,#ffe0ef 55%,#e3f0ff);border:1px solid #f4d38a;border-radius:20px;padding:16px}
+.photo{position:relative;display:block}
+.badge-new{position:absolute;top:8px;left:8px;background:#ff4f93;color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;box-shadow:0 2px 6px #c2185b55}
+.card.product{transition:transform .25s ease,box-shadow .25s ease}
+.card.product:hover{transform:translateY(-4px);box-shadow:0 10px 24px #b3336d22}
+.card.product:active{transform:scale(.97)}
+.pre{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease}
+.pre.in{opacity:1;transform:none}
+.store-preview{border:2px dashed #e9a8c6;border-radius:16px;padding:10px;margin:6px 0 12px;background:#fff6fa}
+.store-preview .promo-slider{margin:4px 0}
+.card-preview summary{cursor:pointer;font-weight:600;color:#a7245f;padding:6px 0}
+.card-preview .grid{grid-template-columns:minmax(0,220px)}
+@media(max-width:600px){.home-section{margin:20px 0}.promo-slide{aspect-ratio:4/3}.promo-text{padding:12px 14px 22px}.promo-text h3{font-size:18px}.promo-text p{font-size:13px;margin-bottom:8px}.rail-track{grid-auto-columns:44%;gap:8px}.rail.season{padding:12px 10px}.rail-head p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.card.product,.pre{transition:none}.pre{opacity:1;transform:none}}
