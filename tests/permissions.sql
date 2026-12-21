@@ -27,4 +27,13 @@ do $$begin
 begin insert into public.shop_records(kind,id,data) values('sales','qa-overpaid','{"customer":"QA","date":"2026-12-20","items":[{"title":"Test","quantity":1,"price":35}],"discount":0,"payments":[{"date":"2026-12-20","amount":99}]}');raise exception 'Overpayment was accepted';exception when raise_exception then if SQLERRM='Overpayment was accepted' then raise;end if;end;
 end$$;
 reset role;
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000003","email":"qa-owner@example.invalid","role":"authenticated"}',true);
+set local role authenticated;
+update public.shop_members set role='viewer' where login_id='qa-catalog';
+do $$begin
+if not exists(select 1 from public.shop_members where login_id='qa-catalog' and role='viewer') then raise exception 'Owner could not change helper role';end if;
+begin update public.shop_members set user_id='00000000-0000-4000-8000-000000000003' where login_id='qa-sales';raise exception 'Owner rebound an account';exception when insufficient_privilege then null;end;
+begin insert into public.shop_members(email,login_id,role) values('x@example.invalid','qa-extra','viewer');raise exception 'Browser created a member';exception when insufficient_privilege then null;end;
+end$$;
+reset role;
 rollback;
