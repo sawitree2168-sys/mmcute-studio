@@ -98,3 +98,9 @@ dialog .form{gap:10px}
 #desktop-mode-note button{position:absolute;right:8px;top:8px;border:0;background:#fff3;color:#fff;border-radius:50%;width:40px;height:40px;font-size:26px}
 .ocr-box{display:grid;gap:4px;margin:8px 0;padding:10px;border:1px dashed #e8b8cf;border-radius:12px;background:#fffafc}.ocr-box .btn{justify-self:start}.ocr-box .hint{margin:0}
 .pay-qr{display:grid;justify-items:center;gap:10px;text-align:center;margin:18px 0}.pay-qr h2{margin:0}.pay-qr .hint{margin:0}.pay-qr img{width:min(100%,420px);aspect-ratio:1;object-fit:contain;border-radius:14px;border:1px solid var(--edge)}
+/* Form buttons stay visible at the bottom of long dialogs (mobile category/product forms) */
+dialog .form-actions{position:sticky;bottom:-18px;z-index:3;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin:6px -6px -6px;padding:10px 6px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #f3d3e2}
+dialog .form-actions button[type=submit]{min-width:140px}
+.btn.danger{background:#fff;color:#b42318;border:1px solid #f1a9a0;margin-right:auto}
+.btn.danger:hover{background:#fff3f1}
+@media(max-width:600px){dialog .form-actions{bottom:-16px}dialog .form-actions>*{flex:1 1 auto}}
