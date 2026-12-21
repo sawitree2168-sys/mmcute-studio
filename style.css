@@ -97,3 +97,4 @@ dialog .form{gap:10px}
 #desktop-mode-note{position:fixed;left:8px;right:8px;top:8px;z-index:30;background:#492d3e;color:#fff;padding:12px 44px 12px 14px;border-radius:12px;font-size:28px;line-height:1.5;box-shadow:0 3px 15px #0003}
 #desktop-mode-note button{position:absolute;right:8px;top:8px;border:0;background:#fff3;color:#fff;border-radius:50%;width:40px;height:40px;font-size:26px}
 .ocr-box{display:grid;gap:4px;margin:8px 0;padding:10px;border:1px dashed #e8b8cf;border-radius:12px;background:#fffafc}.ocr-box .btn{justify-self:start}.ocr-box .hint{margin:0}
+.pay-qr{display:grid;justify-items:center;gap:10px;text-align:center;margin:18px 0}.pay-qr h2{margin:0}.pay-qr .hint{margin:0}.pay-qr img{width:min(100%,420px);aspect-ratio:1;object-fit:contain;border-radius:14px;border:1px solid var(--edge)}
